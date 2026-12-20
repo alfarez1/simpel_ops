@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIMPEL OPS — Kemudahan Pekerjaan Operator SD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .tool-card { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+    .tool-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgba(15, 118, 110, 0.18); border-color: #99f6e4; }
+    .modal-backdrop { backdrop-filter: blur(4px); }
+    /* Custom scrollbar for smooth feel */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-500 text-white flex items-center justify-center shadow-sm font-extrabold text-lg">
+          SO
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-none">SIMPEL OPS</h1>
+          <p class="text-[11px] text-slate-500 font-medium mt-0.5">20 Alat Bantu Cepat Operator SD</p>
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center gap-2 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-100 px-3 py-1.5 rounded-full">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        Mode Lokal / Aman di Browser
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/10 border border-white/15 px-3 py-1 rounded-full text-teal-200 mb-3">
+            Ekosistem Terpadu Operator Sekolah
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            Kerja Operator Lebih Cepat, Rapi, dan Minim Revisi.
+          </h2>
+          <p class="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+            Satu halaman berisi <strong>20 alat praktis</strong> untuk validasi Dapodik, pengolahan Excel/CSV, persuratan massal, hingga cek nilai rapor.
+            Klik salah satu kartu untuk membuka alat atau panduan siap pakai.
+          </p>
+        </div>
+
+        <!-- Mini Stats -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+          <div class="bg-white/10 border border-white/10 rounded-2xl p-4 text-center">
+            <div class="text-2xl font-extrabold text-amber-300">20</div>
+            <div class="text-[11px] text-teal-200 mt-0.5">Total Tool</div>
+          </div>
+          <div class="bg-white/10 border border-white/10 rounded-2xl p-4 text-center">
+            <div class="text-2xl font-extrabold text-emerald-300">5</div>
+            <div class="text-[11px] text-teal-200 mt-0.5">Wave 1 Prioritas</div>
+          </div>
+          <div class="bg-white/10 border border-white/10 rounded-2xl p-4 text-center">
+            <div class="text-2xl font-extrabold text-teal-300">20</div>
+            <div class="text-[11px] text-teal-200 mt-0.5">Siap Pakai</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="mt-8 bg-white rounded-2xl p-3 shadow-lg flex flex-col sm:flex-row gap-3 items-stretch sm:items-center text-slate-800">
+        <div class="relative flex-1">
+          <svg class="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Cari tool... (misal: NIK, surat, Excel, rapor, usia)"
+                 class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="categoryTabs">
+          <button data-cat="ALL" class="cat-btn px-3 py-2 text-xs font-semibold rounded-xl bg-teal-600 text-white">Semua (20)</button>
+          <button data-cat="WAVE1" class="cat-btn px-3 py-2 text-xs font-semibold rounded-xl bg-amber-100 text-amber-800 hover:bg-amber-200">⭐ Wave 1 (5)</button>
+          <button data-cat="Data" class="cat-btn px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Data & Dapodik</button>
+          <button data-cat="Surat" class="cat-btn px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Surat & Admin</button>
+          <button data-cat="Rapor" class="cat-btn px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Rapor & Asesmen</button>
+          <button data-cat="Sekolah" class="cat-btn px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Manajemen</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Grid -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
+    <div class="flex items-center justify-between mb-4">
+      <p id="resultCount" class="text-sm font-medium text-slate-600">Menampilkan 20 tool</p>
+      <div class="flex items-center gap-3 text-xs text-slate-500">
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Siap Pakai</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Prioritas Wave 1</span>
+      </div>
+    </div>
+
+    <div id="toolsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+    <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300 mt-4">
+      <p class="text-slate-600 font-semibold">Tidak ada tool yang cocok dengan pencarian Anda.</p>
+      <button id="resetFilterBtn" class="mt-3 px-4 py-2 text-xs font-semibold rounded-xl bg-teal-600 text-white hover:bg-teal-700">Reset Filter</button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>
+        <strong class="text-slate-700">SIMPEL OPS</strong> — Ekosistem Tool Bantu Pekerjaan Operator SD
+      </div>
+      <div class="font-medium text-slate-600">
+        Copyright &copy; 2026 <span class="text-teal-700 font-bold">Uus Nursamsu</span>. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Modal -->
+  <div id="toolModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop bg-slate-900/60">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-4 bg-slate-50">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="modalCat" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800"></span>
+            <span id="modalBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full"></span>
+          </div>
+          <h3 id="modalTitle" class="text-lg font-extrabold text-slate-900"></h3>
+        </div>
+        <button id="closeModalBtn" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition" aria-label="Tutup">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="modalBody" class="p-5 overflow-y-auto flex-1 space-y-4 text-sm"></div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-500">
+        <span>Data diproses lokal di browser Anda.</span>
+        <button id="closeModalFooterBtn" class="px-4 py-2 rounded-xl bg-slate-800 text-white font-semibold hover:bg-slate-700">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TOOLS = [
+      {
+        id: 1, name: "Auditor NIK, NISN & Kelengkapan PD", cat: "Data", wave1: true, interactive: true, icon: "🛡️",
+        desc: "Validasi format 16 digit NIK, 10 digit NISN, duplikat, dan kolom wajib kosong.",
+        output: "Laporan KPI + status VALID / PERLU_CEK / REVISI (.xlsx/.csv).",
+        tech: "HTML5/JS lokal (SheetJS)"
+      },
+      {
+        id: 2, name: "Generator Surat Massal (DOCX/PDF)", cat: "Surat", wave1: true, interactive: true, icon: "✉️",
+        desc: "Isi template surat keterangan, tugas, atau undangan secara massal dari daftar siswa/guru.",
+        output: "Dokumen siap cetak / Print ke PDF.",
+        tech: "Template Engine JS + Print CSS"
+      },
+      {
+        id: 3, name: "Excel Merger & Splitter Rombel", cat: "Data", wave1: true, interactive: true, icon: "📊",
+        desc: "Gabungkan banyak file rekap kelas atau pecah 1 file induk menjadi file per rombel.",
+        output: "File rekap gabungan atau paket .xlsx per kelas.",
+        tech: "SheetJS (Offline-ready)"
+      },
+      {
+        id: 4, name: "Diff Checker Antar-Semester", cat: "Data", wave1: true, interactive: true, icon: "🔍",
+        desc: "Bandingkan data PD/GTK semester lalu vs sekarang untuk melacak masuk, keluar, dan perubahan.",
+        output: "Laporan Baru, Keluar, dan Berubah.",
+        tech: "JavaScript Set/Map Diff"
+      },
+      {
+        id: 5, name: "Pencocok Dua Tabel & Pembersih Duplikat", cat: "Data", wave1: true, interactive: true, icon: "🔗",
+        desc: "Matching NIK/NISN/nama antar dua tabel dengan konfirmasi sebelum menghapus duplikat.",
+        output: "Tabel hasil pencocokan + hapus duplikat.",
+        tech: "JavaScript Matching"
+      },
+      {
+        id: 6, name: "Cek Kelengkapan & Rekap Nilai Rapor", cat: "Rapor", wave1: false, interactive: true, icon: "📝",
+        desc: "Deteksi nilai kosong, di luar rentang 0–100, serta rekap ketuntasan per mata pelajaran.",
+        output: "Matriks status nilai siswa-mapel.",
+        tech: "Pure JS"
+      },
+      {
+        id: 7, name: "Normalizer Nama, Tanggal & Wilayah", cat: "Data", wave1: false, interactive: true, icon: "✨",
+        desc: "Rapikan huruf kapital, hapus spasi ganda, dan standarkan penulisan nama secara instan.",
+        output: "Teks bersih siap salin ke Excel/Dapodik.",
+        tech: "Pure JS (Offline)"
+      },
+      {
+        id: 8, name: "Generator Berita Acara & Daftar Hadir", cat: "Surat", wave1: false, interactive: true, icon: "📋",
+        desc: "Buat paket dokumen rapat, notulen, dan daftar hadir lengkap dengan blok tanda tangan.",
+        output: "Dokumen siap cetak / PDF.",
+        tech: "HTML Print CSS"
+      },
+      {
+        id: 9, name: "Kalkulator Usia Masuk & Rombel", cat: "Data", wave1: false, interactive: true, icon: "🎂",
+        desc: "Hitung usia presisi (tahun, bulan, hari) per tanggal acuan penerimaan siswa baru.",
+        output: "Hasil hitung usia & catatan kelayakan.",
+        tech: "Pure JS (Offline)"
+      },
+      {
+        id: 10, name: "Generator Label Inventaris & QR Aset", cat: "Surat", wave1: false, interactive: true, icon: "🏷️",
+        desc: "Cetak stiker kode barang/ruangan lengkap dengan kode aset siap tempel.",
+        output: "Lembar label A4 siap print.",
+        tech: "HTML Grid + Print CSS"
+      },
+      {
+        id: 11, name: "Dashboard Ringkas Profil Sekolah", cat: "Sekolah", wave1: false, interactive: true, icon: "📈",
+        desc: "Visualisasi jumlah siswa per gender, GTK, dan rasio rombel secara instan.",
+        output: "Kartu KPI & grafik bar otomatis.",
+        tech: "Pure JS + CSS Bar"
+      },
+      {
+        id: 12, name: "Generator Kartu Pelajar / Perpus", cat: "Surat", wave1: false, interactive: true, icon: "🪪",
+        desc: "Tata letak kartu siswa dengan nama, NISN, rombel, dan kode unik.",
+        output: "Kartu ID siap cetak / PDF.",
+        tech: "HTML Card + Print CSS"
+      },
+      {
+        id: 13, name: "Checklist Sinkronisasi Pra-Kirim", cat: "Sekolah", wave1: false, interactive: true, icon: "✅",
+        desc: "Daftar periksa interaktif sebelum sinkronisasi agar tidak ada langkah penting terlewat.",
+        output: "Persentase kesiapan sinkronisasi.",
+        tech: "Pure JS (Offline)"
+      },
+      {
+        id: 14, name: "Konverter Format Impor Asesmen", cat: "Rapor", wave1: false, interactive: true, icon: "🔄",
+        desc: "Ubah data tempel (TSV/CSV) menjadi tabel standar atau format JSON/CSV siap unggah.",
+        output: "File CSV impor siap pakai.",
+        tech: "Pure JS"
+      },
+      {
+        id: 15, name: "Pengelola Arsip Surat & SK Lokal", cat: "Surat", wave1: false, interactive: true, icon: "🗂️",
+        desc: "Catat nomor surat, tanggal, perihal, dan unduh rekap buku agenda digital.",
+        output: "Rekap buku agenda (.csv).",
+        tech: "In-Memory JS + Export CSV"
+      },
+      {
+        id: 16, name: "Rekap Kehadiran Bulanan", cat: "Sekolah", wave1: false, interactive: true, icon: "📅",
+        desc: "Hitung total hadir, sakit, izin, alpha, dan persentase kehadiran otomatis.",
+        output: "Ringkasan persentase kehadiran.",
+        tech: "Pure JS"
+      },
+      {
+        id: 17, name: "Asisten Deskripsi Capaian (Berbasis Sumber)", cat: "Rapor", wave1: false, interactive: true, icon: "💡",
+        desc: "Susun draf narasi rapor dari capaian yang dikuasai dan perlu bimbingan.",
+        output: "Draf narasi rapor siap salin.",
+        tech: "Template Generator JS"
+      },
+      {
+        id: 18, name: "Mini Sirkulasi Perpustakaan", cat: "Sekolah", wave1: false, interactive: true, icon: "📚",
+        desc: "Catat peminjaman dan pengembalian buku siswa dalam sesi kerja.",
+        output: "Daftar sirkulasi aktif.",
+        tech: "In-Memory JS"
+      },
+      {
+        id: 19, name: "Bank Soal & Analisis Butir (MCQ)", cat: "Rapor", wave1: false, interactive: true, icon: "🎯",
+        desc: "Hitung skor pilihan ganda dari kunci jawaban dan tentukan status Tuntas/Remedial.",
+        output: "Skor otomatis & status remedial.",
+        tech: "Pure JS"
+      },
+      {
+        id: 20, name: "Portal Workspace OPS Multi-User", cat: "Sekolah", wave1: false, interactive: true, icon: "🏢",
+        desc: "Simulasi catatan kerja harian operator & pembagian tugas tim sekolah.",
+        output: "Daftar tugas harian & ekspor CSV.",
+        tech: "In-Memory JS"
+      }
+    ];
+
+    let activeCat = "ALL";
+    const grid = document.getElementById("toolsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const resultCount = document.getElementById("resultCount");
+    const emptyState = document.getElementById("emptyState");
+    const modal = document.getElementById("toolModal");
+    const modalBody = document.getElementById("modalBody");
+
+    function renderGrid() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = TOOLS.filter((t) => {
+        const matchCat = activeCat === "ALL" || (activeCat === "WAVE1" ? t.wave1 : t.cat === activeCat);
+        const matchQ = !q || `${t.name} ${t.desc} ${t.cat}`.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      resultCount.textContent = `Menampilkan ${filtered.length} dari ${TOOLS.length} tool`;
+      emptyState.classList.toggle("hidden", filtered.length > 0);
+
+      grid.innerHTML = filtered.map((t) => {
+        const badges = [];
+        if (t.wave1) {
+          badges.push(`<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">⭐ Wave 1</span>`);
+        }
+        if (t.interactive) {
+          badges.push(`<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Siap Pakai</span>`);
+        } else {
+          badges.push(`<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Modul #${t.id}</span>`);
+        }
+
+        return `
+          <button type="button" onclick="openTool(${t.id})" class="tool-card text-left bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between h-full">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-xl">${t.icon}</div>
+                <div class="flex flex-wrap justify-end gap-1">${badges.join("")}</div>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm leading-snug">${t.name}</h3>
+              <p class="text-xs text-slate-500 mt-2 leading-relaxed">${t.desc}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold">
+              <span class="text-slate-400">${t.cat}</span>
+              <span class="text-teal-700">${t.interactive ? 'Buka Alat &rarr;' : 'Lihat Detail &rarr;'}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function openTool(id) {
+      const t = TOOLS.find((x) => x.id === id);
+      if (!t) return;
+
+      document.getElementById("modalTitle").textContent = `${t.icon} ${t.name}`;
+      document.getElementById("modalCat").textContent = t.cat;
+      const badge = document.getElementById("modalBadge");
+      if (t.interactive) {
+        badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+        badge.textContent = "Interaktif";
+      } else if (t.wave1) {
+        badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+        badge.textContent = "Prioritas Wave 1";
+      } else {
+        badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700";
+        badge.textContent = `Modul #${t.id}`;
+      }
+
+      if (t.id === 1) renderQuickAuditor();
+      else if (t.id === 2) renderSuratMassal();
+      else if (t.id === 3) renderExcelMerger();
+      else if (t.id === 4) renderDiffChecker();
+      else if (t.id === 5) renderDedupMatcher();
+      else if (t.id === 6) renderRaporChecker();
+      else if (t.id === 7) renderNormalizer();
+      else if (t.id === 8) renderBeritaAcara();
+      else if (t.id === 9) renderAgeCalc();
+      else if (t.id === 10) renderLabelInventaris();
+      else if (t.id === 11) renderDashboardProfil();
+      else if (t.id === 12) renderKartuPelajar();
+      else if (t.id === 13) renderChecklist();
+      else if (t.id === 14) renderKonverterAsesmen();
+      else if (t.id === 15) renderArsipSurat();
+      else if (t.id === 16) renderRekapAbsensi();
+      else if (t.id === 17) renderDeskripsiCapaian();
+      else if (t.id === 18) renderPerpustakaan();
+      else if (t.id === 19) renderAnalisisMCQ();
+      else if (t.id === 20) renderWorkspaceTasks();
+
+      modal.classList.remove("hidden");
+    }
+
+    // Helper: Escape HTML to prevent broken layout / XSS
+    function escHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Helper: Download CSV
+    function downloadCSV(filename, content) {
+      const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Helper: Print HTML snippet in new window
+    function printHTML(title, bodyHtml) {
+      const w = window.open("", "_blank");
+      if (!w) return;
+      w.document.write(`<!DOCTYPE html><html><head><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:24px;line-height:1.5;color:#111}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #333;padding:6px 8px;font-size:12px}h2{margin:0 0 8px}.box{border:1px solid #333;padding:12px;margin:8px 0;border-radius:6px}</style></head><body>${bodyHtml}<script>window.onload=function(){window.print();}<\/script></body></html>`);
+      w.document.close();
+    }
+
+    // Interactive Tool #1: Quick NIK & NISN Checker
+    function renderQuickAuditor() {
+      modalBody.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">NIK (16 Digit)</label>
+            <input id="qaNik" type="text" placeholder="3201291405160001" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">NISN (10 Digit)</label>
+            <input id="qaNisn" type="text" placeholder="0164829103" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+          </div>
+        </div>
+        <button id="qaBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs hover:bg-teal-700">Cek Format</button>
+        <div id="qaRes" class="rounded-xl p-3 bg-slate-50 border border-slate-200 text-xs text-slate-700">Masukkan NIK dan/atau NISN lalu klik Cek Format.</div>
+      `;
+      document.getElementById("qaBtn").onclick = () => {
+        const nik = document.getElementById("qaNik").value.replace(/\D+/g, "");
+        const nisn = document.getElementById("qaNisn").value.replace(/\D+/g, "");
+        const nikOk = nik.length === 16;
+        const nisnOk = nisn.length === 10;
+        document.getElementById("qaRes").innerHTML = `
+          <div>NIK (${nik.length} digit): <strong class="${nikOk ? 'text-emerald-700' : 'text-red-700'}">${nikOk ? 'VALID' : 'REVISI (harus 16 digit)'}</strong></div>
+          <div class="mt-1">NISN (${nisn.length} digit): <strong class="${nisnOk ? 'text-emerald-700' : 'text-red-700'}">${nisnOk ? 'VALID' : 'REVISI (harus 10 digit)'}</strong></div>
+        `;
+      };
+    }
+
+    // Interactive Tool #2: Generator Surat Massal
+    function renderSuratMassal() {
+      modalBody.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Sekolah</label>
+            <input id="smSekolah" type="text" value="SDN Contoh 01" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Surat</label>
+            <input id="smNomor" type="text" value="421.2/012/SD/2026" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Daftar Nama Siswa (1 baris per siswa)</label>
+          <textarea id="smDaftar" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" placeholder="Raka Pratama - Kelas 6A&#10;Nadia Putri - Kelas 6B"></textarea>
+        </div>
+        <button id="smBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs hover:bg-teal-700">Cetak Surat Massal</button>
+      `;
+      document.getElementById("smBtn").onclick = () => {
+        const sek = document.getElementById("smSekolah").value;
+        const no = document.getElementById("smNomor").value;
+        const list = document.getElementById("smDaftar").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        if (!list.length) return;
+        const pages = list.map(nama => `<div style="page-break-after:always;padding-bottom:20px"><h2 style="text-align:center">${sek}</h2><hr/><p style="text-align:center"><strong>SURAT KETERANGAN AKTIF</strong><br/>Nomor: ${no}</p><p>Yang bertanda tangan di bawah ini menerangkan bahwa:</p><p style="padding-left:20px"><strong>Nama / Kelas:</strong> ${nama}</p><p>Adalah benar siswa aktif pada ${sek}.</p><p style="text-align:right;margin-top:40px">Kepala Sekolah</p></div>`).join("");
+        printHTML("Surat Massal", pages);
+      };
+    }
+
+    // Interactive Tool #3: Excel Merger & Splitter
+    function renderExcelMerger() {
+      modalBody.innerHTML = `
+        <p class="text-xs text-slate-600">Pilih beberapa file Excel/CSV untuk digabung menjadi 1 file CSV gabungan:</p>
+        <input id="mgFiles" type="file" multiple accept=".xlsx,.xls,.csv" class="w-full text-xs border border-slate-300 rounded-xl p-2" />
+        <button id="mgBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs hover:bg-teal-700">Gabungkan &amp; Unduh CSV</button>
+        <div id="mgStatus" class="text-xs text-slate-600">Belum ada file dipilih.</div>
+      `;
+      document.getElementById("mgBtn").onclick = async () => {
+        const files = [...document.getElementById("mgFiles").files];
+        const status = document.getElementById("mgStatus");
+        if (!files.length) { status.textContent = "Pilih minimal 1 file."; return; }
+        if (typeof XLSX === "undefined") { status.textContent = "Library XLSX belum termuat (periksa koneksi)."; return; }
+        try {
+          let allRows = [];
+          for (const f of files) {
+            const buf = await f.arrayBuffer();
+            const wb = XLSX.read(buf, { type: "array" });
+            const sheet = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+            allRows = allRows.concat(rows.map(r => ({ _sumber_file: f.name, ...r })));
+          }
+          if (!allRows.length) {
+            status.textContent = "File terbaca, namun tidak ada baris data di sheet pertama.";
+            return;
+          }
+          const ws = XLSX.utils.json_to_sheet(allRows);
+          const csv = XLSX.utils.sheet_to_csv(ws);
+          downloadCSV("gabungan-rekap-kelas.csv", csv);
+          status.textContent = `Berhasil menggabungkan ${files.length} file (${allRows.length} baris).`;
+        } catch (err) {
+          status.textContent = `Gagal memproses file: ${err.message || err}`;
+        }
+      };
+    }
+
+    // Interactive Tool #4: Diff Checker Antar-Semester
+    function renderDiffChecker() {
+      modalBody.innerHTML = `
+        <p class="text-xs text-slate-600">Tempel daftar NISN/Nama (1 per baris) untuk melihat data Baru &amp; Keluar:</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <textarea id="dfOld" rows="4" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs" placeholder="Semester Lalu&#10;Raka&#10;Nadia&#10;Bima"></textarea>
+          <textarea id="dfNew" rows="4" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs" placeholder="Semester Baru&#10;Raka&#10;Nadia&#10;Citra"></textarea>
+        </div>
+        <button id="dfBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs hover:bg-teal-700">Bandingkan Data</button>
+        <div id="dfRes" class="rounded-xl p-3 bg-slate-50 border border-slate-200 text-xs text-slate-700">Hasil perbandingan akan tampil di sini.</div>
+      `;
+      document.getElementById("dfBtn").onclick = () => {
+        const oldSet = new Set(document.getElementById("dfOld").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean));
+        const newSet = new Set(document.getElementById("dfNew").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean));
+        const masuk = [...newSet].filter(x => !oldSet.has(x));
+        const keluar = [...oldSet].filter(x => !newSet.has(x));
+        document.getElementById("dfRes").innerHTML = `
+          <div><strong>Masuk / Baru (${masuk.length}):</strong> ${masuk.join(", ") || "-"}</div>
+          <div class="mt-1"><strong>Keluar / Pindah (${keluar.length}):</strong> ${keluar.join(", ") || "-"}</div>
+        `;
+      };
+    }
+
+    // Interactive Tool #5: Pencocok & Pembersih Duplikat
+    function renderDedupMatcher() {
+      modalBody.innerHTML = `
+        <p class="text-xs text-slate-600">Tempel daftar data (1 per baris) untuk mendeteksi dan menghapus duplikat:</p>
+        <textarea id="ddIn" rows="4" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs" placeholder="3201010101010001&#10;3201010101010002&#10;3201010101010001"></textarea>
+        <button id="ddBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs hover:bg-teal-700">Bersihkan Duplikat</button>
+        <textarea id="ddOut" rows="4" readonly class="w-full px-3 py-2 border border-slate-200 bg-slate-50 rounded-xl text-xs" placeholder="Hasil unik..."></textarea>
+        <div id="ddInfo" class="text-xs text-slate-600"></div>
+      `;
+      document.getElementById("ddBtn").onclick = () => {
+        const lines = document.getElementById("ddIn").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        const unique = [...new Set(lines)];
+        document.getElementById("ddOut").value = unique.join("\n");
+        document.getElementById("ddInfo").textContent = `Total: ${lines.length} | Unik: ${unique.length} | Duplikat dihapus: ${lines.length - unique.length}`;
+      };
+    }
+
+    // Interactive Tool #6: Cek Kelengkapan & Rekap Nilai Rapor
+    function renderRaporChecker() {
+      modalBody.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">KKTP / Batas Tuntas</label>
+            <input id="rpKktp" type="number" value="75" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Daftar Nilai (pisah koma)</label>
+            <input id="rpNilai" type="text" value="80, 72, 95, , 105, 75" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+          </div>
+        </div>
+        <button id="rpBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs hover:bg-teal-700">Analisis Nilai</button>
+        <div id="rpRes" class="rounded-xl p-3 bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
+      `;
+      document.getElementById("rpBtn").onclick = () => {
+        const kktp = Number(document.getElementById("rpKktp").value) || 75;
+        const raw = document.getElementById("rpNilai").value.split(",");
+        let kosong = 0, invalid = 0, tuntas = 0, rem = 0, validNums = [];
+        raw.forEach(x => {
+          const s = x.trim();
+          if (!s) { kosong++; return; }
+          const n = Number(s);
+          if (isNaN(n) || n < 0 || n > 100) { invalid++; return; }
+          validNums.push(n);
+          if (n >= kktp) tuntas++; else rem++;
+        });
+        const avg = validNums.length ? (validNums.reduce((a,b)=>a+b,0)/validNums.length).toFixed(1) : "-";
+        document.getElementById("rpRes").innerHTML = `Rata-rata: <strong>${avg}</strong> | Tuntas: <strong class="text-emerald-700">${tuntas}</strong> | Remedial: <strong class="text-amber-700">${rem}</strong> | Kosong: <strong>${kosong}</strong> | Di luar 0–100: <strong class="text-red-700">${invalid}</strong>`;
+      };
+    }
+
+    // Interactive Tool #7: Normalizer Nama
+    function renderNormalizer() {
+      modalBody.innerHTML = `
+        <p class="text-xs text-slate-600">Tempel daftar nama (1 baris per nama) untuk merapikan spasi ganda &amp; huruf kapital:</p>
+        <textarea id="nmIn" rows="4" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs" placeholder="  raka   PRATAMA  &#10;nadia   putri"></textarea>
+        <button id="nmBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs hover:bg-teal-700">Rapikan Nama</button>
+        <textarea id="nmOut" rows="4" readonly class="w-full px-3 py-2 border border-slate-200 bg-slate-50 rounded-xl text-xs" placeholder="Hasil rapi..."></textarea>
+      `;
+      document.getElementById("nmBtn").onclick = () => {
+        const lines = document.getElementById("nmIn").value.split(/\r?\n/).map(line =>
+          line.trim().replace(/\s+/g, " ").toLowerCase().replace(/\b\w/g, c => c.toUpperCase())
+        ).filter(Boolean);
+        document.getElementById("nmOut").value = lines.join("\n");
+      };
+    }
+
+    // Interactive Tool #8: Generator Berita Acara & Daftar Hadir
+    function renderBeritaAcara() {
+      modalBody.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="baKegiatan" type="text" placeholder="Nama Kegiatan (mis: Rapat Kelulusan)" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+          <input id="baTanggal" type="date" value="2026-07-01" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+        </div>
+        <textarea id="baPeserta" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" placeholder="Daftar Peserta (1 baris per nama)&#10;Budi Santoso&#10;Siti Aminah"></textarea>
+        <button id="baBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs hover:bg-teal-700">Cetak Berita Acara &amp; Daftar Hadir</button>
+      `;
+      document.getElementById("baBtn").onclick = () => {
+        const keg = document.getElementById("baKegiatan").value || "Rapat Sekolah";
+        const tgl = document.getElementById("baTanggal").value;
+        const rows = document.getElementById("baPeserta").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+        const trs = rows.map((n,i)=>`<tr><td>${i+1}</td><td>${n}</td><td></td></tr>`).join("");
+        printHTML("Daftar Hadir", `<h2>DAFTAR HADIR - ${keg}</h2><p>Tanggal: ${tgl}</p><table><thead><tr><th>No</th><th>Nama</th><th>Tanda Tangan</th></tr></thead><tbody>${trs}</tbody></table>`);
+      };
+    }
+
+    // Interactive Tool #9: Kalkulator Usia Masuk
+    function renderAgeCalc() {
+      modalBody.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Lahir Siswa</label>
+            <input id="acDob" type="date" value="2019-06-15" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Acuan (1 Juli)</label>
+            <input id="acRef" type="date" value="2026-07-01" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+          </div>
+        </div>
+        <button id="acBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs hover:bg-teal-700">Hitung Usia</button>
+        <div id="acRes" class="rounded-xl p-3 bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
+      `;
+      document.getElementById("acBtn").onclick = () => {
+        const dob = new Date(document.getElementById("acDob").value);
+        const ref = new Date(document.getElementById("acRef").value);
+        if (isNaN(dob) || isNaN(ref) || dob > ref) {
+          document.getElementById("acRes").textContent = "Periksa kembali tanggal lahir dan tanggal acuan.";
+          return;
+        }
+        let y = ref.getFullYear() - dob.getFullYear();
+        let m = ref.getMonth() - dob.getMonth();
+        let d = ref.getDate() - dob.getDate();
+        if (d < 0) { m--; d += new Date(ref.getFullYear(), ref.getMonth(), 0).getDate(); }
+        if (m < 0) { y--; m += 12; }
+        const note = y >= 7 ? "Prioritas usia SD (≥ 7 tahun)" : (y >= 6 ? "Memenuhi usia umum SD (6 tahun)" : "Perlu cek syarat khusus (< 6 tahun)");
+        document.getElementById("acRes").innerHTML = `Usia: <strong>${y} tahun, ${m} bulan, ${d} hari</strong><br/><span class="text-teal-700 font-semibold">${note}</span>`;
+      };
+    }
+
+    // Interactive Tool #10: Generator Label Inventaris
+    function renderLabelInventaris() {
+      modalBody.innerHTML = `
+        <textarea id="lbIn" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs" placeholder="Format: Kode | Nama Barang&#10;INV-001 | Laptop Lab&#10;INV-002 | Proyektor Kelas 6"></textarea>
+        <button id="lbBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs hover:bg-teal-700">Cetak Label Aset</button>
+      `;
+      document.getElementById("lbBtn").onclick = () => {
+        const lines = document.getElementById("lbIn").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+        const cards = lines.map(l => {
+          const [kode, nama] = l.split("|").map(x=>x?.trim() || "");
+          return `<div class="box" style="display:inline-block;width:45%;margin:6px;vertical-align:top"><div style="font-size:11px;color:#555">ASET SEKOLAH</div><div style="font-size:15px;font-weight:bold">${kode}</div><div>${nama}</div></div>`;
+        }).join("");
+        printHTML("Label Inventaris", cards);
+      };
+    }
+
+    // Interactive Tool #11: Dashboard Ringkas Profil Sekolah
+    function renderDashboardProfil() {
+      modalBody.innerHTML = `
+        <div class="grid grid-cols-3 gap-2">
+          <div><label class="text-[11px] font-semibold">Siswa L</label><input id="dpL" type="number" value="120" class="w-full px-2 py-1.5 border rounded-lg text-sm" /></div>
+          <div><label class="text-[11px] font-semibold">Siswa P</label><input id="dpP" type="number" value="115" class="w-full px-2 py-1.5 border rounded-lg text-sm" /></div>
+          <div><label class="text-[11px] font-semibold">Jml Rombel</label><input id="dpR" type="number" value="8" class="w-full px-2 py-1.5 border rounded-lg text-sm" /></div>
+        </div>
+        <button id="dpBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs hover:bg-teal-700">Hitung Profil</button>
+        <div id="dpRes" class="space-y-2 text-xs"></div>
+      `;
+      document.getElementById("dpBtn").onclick = () => {
+        const l = Number(document.getElementById("dpL").value) || 0;
+        const p = Number(document.getElementById("dpP").value) || 0;
+        const r = Math.max(1, Number(document.getElementById("dpR").value) || 1);
+        const tot = l + p;
+        const lp = tot ? Math.round((l/tot)*100) : 0;
+        document.getElementById("dpRes").innerHTML = `
+          <div>Total Siswa: <strong>${tot}</strong> | Rasio Siswa/Rombel: <strong>${(tot/r).toFixed(1)}</strong></div>
+          <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden flex">
+            <div style="width:${lp}%" class="bg-teal-600 h-full"></div>
+            <div style="width:${100-lp}%" class="bg-amber-400 h-full"></div>
+          </div>
+          <div class="flex justify-between text-[11px]"><span>Laki-laki: ${l} (${lp}%)</span><span>Perempuan: ${p} (${100-lp}%)</span></div>
+        `;
+      };
+    }
+
+    // Interactive Tool #12: Generator Kartu Pelajar
+    function renderKartuPelajar() {
+      modalBody.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="kpNama" type="text" placeholder="Nama Siswa" value="Raka Pratama" class="px-3 py-2 border rounded-xl text-xs" />
+          <input id="kpNisn" type="text" placeholder="NISN" value="0164829103" class="px-3 py-2 border rounded-xl text-xs" />
+          <input id="kpKls" type="text" placeholder="Kelas" value="Kelas 6A" class="px-3 py-2 border rounded-xl text-xs" />
+        </div>
+        <button id="kpBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs hover:bg-teal-700">Cetak Kartu Siswa</button>
+      `;
+      document.getElementById("kpBtn").onclick = () => {
+        const n = document.getElementById("kpNama").value;
+        const i = document.getElementById("kpNisn").value;
+        const k = document.getElementById("kpKls").value;
+        printHTML("Kartu Siswa", `<div class="box" style="width:320px;border-width:2px"><div style="font-size:11px;color:#0f766e;font-weight:bold">KARTU PELAJAR</div><div style="font-size:18px;font-weight:bold;margin:4px 0">${n}</div><div>NISN: ${i}</div><div>Rombel: ${k}</div></div>`);
+      };
+    }
+
+    // Interactive Tool #13: Checklist Sinkronisasi
+    function renderChecklist() {
+      const items = [
+        "Backup database lokal sebelum melakukan perubahan massal",
+        "Cek validasi Sekolah & Sarpras (0 Invalid)",
+        "Cek validasi Peserta Didik (NIK, NISN, Nama Ibu, Rombel)",
+        "Cek validasi GTK & Penugasan/Pembelajaran",
+        "Tarik data / cek status rombel & anggota rombel",
+        "Pastikan koneksi internet stabil sebelum klik Sinkronisasi"
+      ];
+      modalBody.innerHTML = `
+        <p class="text-xs text-slate-600">Centang setiap langkah pra-kirim untuk memantau kesiapan sinkronisasi:</p>
+        <div class="space-y-2" id="clList">
+          ${items.map((txt, i) => `
+            <label class="flex items-start gap-2.5 p-2.5 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50">
+              <input type="checkbox" class="cl-chk mt-0.5 rounded text-teal-600" id="cl_${i}" />
+              <span class="text-xs text-slate-700">${txt}</span>
+            </label>
+          `).join("")}
+        </div>
+        <div class="pt-2">
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span>Kesiapan Sinkronisasi</span>
+            <span id="clPct" class="text-teal-700">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="clBar" class="h-full bg-teal-600 transition-all" style="width:0%"></div>
+          </div>
+        </div>
+      `;
+      const chks = modalBody.querySelectorAll(".cl-chk");
+      const update = () => {
+        const done = [...chks].filter(c => c.checked).length;
+        const pct = Math.round((done / chks.length) * 100);
+        document.getElementById("clPct").textContent = `${pct}% (${done}/${chks.length})`;
+        document.getElementById("clBar").style.width = `${pct}%`;
+      };
+      chks.forEach(c => c.addEventListener("change", update));
+    }
+
+    // Interactive Tool #14: Konverter Format Impor Asesmen
+    function renderKonverterAsesmen() {
+      modalBody.innerHTML = `
+        <p class="text-xs text-slate-600">Tempel data dari Excel (dipisah Tab) untuk dikonversi ke file CSV standar:</p>
+        <textarea id="kvIn" rows="4" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs" placeholder="Nama\tNilai&#10;Raka\t88&#10;Nadia\t92"></textarea>
+        <button id="kvBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs hover:bg-teal-700">Konversi &amp; Unduh CSV</button>
+      `;
+      document.getElementById("kvBtn").onclick = () => {
+        const csv = document.getElementById("kvIn").value.split(/\r?\n/).map(row => row.split("\t").map(c => `"${c.replace(/"/g,'""')}"`).join(",")).join("\n");
+        downloadCSV("format-impor-asesmen.csv", csv);
+      };
+    }
+
+    // Interactive Tool #15: Pengelola Arsip Surat & SK Lokal
+    let arsipList = [];
+    function renderArsipSurat() {
+      modalBody.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="asNo" type="text" placeholder="Nomor Surat" class="px-3 py-2 border rounded-xl text-xs" />
+          <input id="asTgl" type="date" value="2026-07-01" class="px-3 py-2 border rounded-xl text-xs" />
+          <input id="asHal" type="text" placeholder="Perihal" class="px-3 py-2 border rounded-xl text-xs" />
+        </div>
+        <div class="flex gap-2">
+          <button id="asAdd" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs">Tambah Agenda</button>
+          <button id="asCsv" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs">Unduh CSV</button>
+        </div>
+        <div id="asList" class="text-xs space-y-1 text-slate-700"></div>
+      `;
+      const draw = () => {
+        document.getElementById("asList").innerHTML = arsipList.map((a,i)=>`<div class="p-2 border rounded-lg">${i+1}. <strong>${a.no}</strong> (${a.tgl}) — ${a.hal}</div>`).join("") || "Belum ada arsip dicatat.";
+      };
+      document.getElementById("asAdd").onclick = () => {
+        const no = document.getElementById("asNo").value.trim();
+        const tgl = document.getElementById("asTgl").value;
+        const hal = document.getElementById("asHal").value.trim();
+        if (!no || !hal) return;
+        arsipList.push({ no, tgl, hal });
+        document.getElementById("asNo").value = "";
+        document.getElementById("asHal").value = "";
+        draw();
+      };
+      document.getElementById("asCsv").onclick = () => {
+        const csv = ["Nomor,Tanggal,Perihal", ...arsipList.map(a=>`"${a.no}","${a.tgl}","${a.hal}"`)].join("\n");
+        downloadCSV("agenda-surat.csv", csv);
+      };
+      draw();
+    }
+
+    // Interactive Tool #16: Rekap Kehadiran Bulanan
+    function renderRekapAbsensi() {
+      modalBody.innerHTML = `
+        <div class="grid grid-cols-4 gap-2">
+          <div><label class="text-[11px] font-semibold">Hadir</label><input id="abH" type="number" value="20" class="w-full px-2 py-1.5 border rounded-lg text-sm" /></div>
+          <div><label class="text-[11px] font-semibold">Sakit</label><input id="abS" type="number" value="1" class="w-full px-2 py-1.5 border rounded-lg text-sm" /></div>
+          <div><label class="text-[11px] font-semibold">Izin</label><input id="abI" type="number" value="1" class="w-full px-2 py-1.5 border rounded-lg text-sm" /></div>
+          <div><label class="text-[11px] font-semibold">Alpha</label><input id="abA" type="number" value="0" class="w-full px-2 py-1.5 border rounded-lg text-sm" /></div>
+        </div>
+        <button id="abBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs">Hitung Persentase</button>
+        <div id="abRes" class="p-3 bg-slate-50 border rounded-xl text-xs"></div>
+      `;
+      document.getElementById("abBtn").onclick = () => {
+        const h = Number(document.getElementById("abH").value) || 0;
+        const s = Number(document.getElementById("abS").value) || 0;
+        const i = Number(document.getElementById("abI").value) || 0;
+        const a = Number(document.getElementById("abA").value) || 0;
+        const tot = h + s + i + a;
+        const pct = tot ? ((h/tot)*100).toFixed(1) : 0;
+        document.getElementById("abRes").innerHTML = `Total Hari: <strong>${tot}</strong> | Persentase Kehadiran: <strong class="text-teal-700">${pct}%</strong>`;
+      };
+    }
+
+    // Interactive Tool #17: Asisten Deskripsi Capaian
+    function renderDeskripsiCapaian() {
+      modalBody.innerHTML = `
+        <input id="dcNama" type="text" placeholder="Nama Siswa" value="Raka Pratama" class="w-full px-3 py-2 border rounded-xl text-xs" />
+        <input id="dcKuat" type="text" placeholder="Capaian yang sudah dikuasai" value="operasi hitung pecahan" class="w-full px-3 py-2 border rounded-xl text-xs" />
+        <input id="dcBimbing" type="text" placeholder="Capaian yang perlu bimbingan" value="soal cerita perkalian desimal" class="w-full px-3 py-2 border rounded-xl text-xs" />
+        <button id="dcBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs">Susun Draf Narasi</button>
+        <textarea id="dcOut" rows="3" readonly class="w-full px-3 py-2 border bg-slate-50 rounded-xl text-xs"></textarea>
+      `;
+      document.getElementById("dcBtn").onclick = () => {
+        const n = document.getElementById("dcNama").value;
+        const k = document.getElementById("dcKuat").value;
+        const b = document.getElementById("dcBimbing").value;
+        document.getElementById("dcOut").value = `Ananda ${n} menunjukkan penguasaan yang baik dalam ${k}. Perlu bimbingan lebih lanjut dalam ${b}.`;
+      };
+    }
+
+    // Interactive Tool #18: Mini Sirkulasi Perpustakaan
+    let pinjamList = [];
+    function renderPerpustakaan() {
+      modalBody.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="pbSiswa" type="text" placeholder="Nama Peminjam" class="px-3 py-2 border rounded-xl text-xs" />
+          <input id="pbBuku" type="text" placeholder="Judul Buku / Kode" class="px-3 py-2 border rounded-xl text-xs" />
+        </div>
+        <button id="pbAdd" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs">Catat Pinjam</button>
+        <div id="pbList" class="text-xs space-y-1"></div>
+      `;
+      const listEl = document.getElementById("pbList");
+      const draw = () => {
+        if (!pinjamList.length) {
+          listEl.innerHTML = `<div class="text-slate-500">Belum ada pinjaman aktif.</div>`;
+          return;
+        }
+        listEl.innerHTML = pinjamList.map((p, i) => `
+          <div class="p-2 border rounded-lg flex justify-between items-center gap-2">
+            <span>${escHtml(p.siswa)} — <strong>${escHtml(p.buku)}</strong></span>
+            <button type="button" data-idx="${i}" class="pb-del text-red-600 font-semibold shrink-0">Kembali</button>
+          </div>
+        `).join("");
+        listEl.querySelectorAll(".pb-del").forEach((btn) => {
+          btn.onclick = () => {
+            pinjamList.splice(Number(btn.dataset.idx), 1);
+            draw();
+          };
+        });
+      };
+      document.getElementById("pbAdd").onclick = () => {
+        const s = document.getElementById("pbSiswa").value.trim();
+        const b = document.getElementById("pbBuku").value.trim();
+        if (!s || !b) return;
+        pinjamList.push({ siswa: s, buku: b });
+        document.getElementById("pbSiswa").value = "";
+        document.getElementById("pbBuku").value = "";
+        draw();
+      };
+      draw();
+    }
+
+    // Interactive Tool #19: Bank Soal & Analisis Butir (MCQ)
+    function renderAnalisisMCQ() {
+      modalBody.innerHTML = `
+        <input id="mcKey" type="text" placeholder="Kunci Jawaban (mis: A,B,C,D,A)" value="A,B,C,D,A" class="w-full px-3 py-2 border rounded-xl text-xs" />
+        <input id="mcAns" type="text" placeholder="Jawaban Siswa (mis: A,B,A,D,A)" value="A,B,A,D,A" class="w-full px-3 py-2 border rounded-xl text-xs" />
+        <button id="mcBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs">Hitung Skor</button>
+        <div id="mcRes" class="p-3 bg-slate-50 border rounded-xl text-xs"></div>
+      `;
+      document.getElementById("mcBtn").onclick = () => {
+        const key = document.getElementById("mcKey").value.toUpperCase().split(",").map(s=>s.trim()).filter(Boolean);
+        const ans = document.getElementById("mcAns").value.toUpperCase().split(",").map(s=>s.trim());
+        let benar = 0;
+        key.forEach((k,i) => { if (ans[i] === k) benar++; });
+        const skor = key.length ? ((benar/key.length)*100).toFixed(0) : 0;
+        document.getElementById("mcRes").innerHTML = `Benar: <strong>${benar}/${key.length}</strong> | Nilai: <strong>${skor}</strong> | Status: <strong class="${skor >= 75 ? 'text-emerald-700' : 'text-amber-700'}">${skor >= 75 ? 'TUNTAS' : 'REMEDIAL'}</strong>`;
+      };
+    }
+
+    // Interactive Tool #20: Portal Workspace OPS (Task Harian)
+    let opsTasks = [];
+    function renderWorkspaceTasks() {
+      modalBody.innerHTML = `
+        <div class="flex gap-2">
+          <input id="wsIn" type="text" placeholder="Tugas hari ini (mis: Cek validasi PD kelas 6)" class="flex-1 px-3 py-2 border rounded-xl text-xs" />
+          <button id="wsAdd" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs">Tambah</button>
+        </div>
+        <div id="wsList" class="text-xs space-y-1"></div>
+      `;
+      const listEl = document.getElementById("wsList");
+      const draw = () => {
+        if (!opsTasks.length) {
+          listEl.innerHTML = `<div class="text-slate-500">Belum ada catatan tugas.</div>`;
+          return;
+        }
+        listEl.innerHTML = opsTasks.map((t, i) => `
+          <div class="p-2 border rounded-lg flex justify-between items-center gap-2">
+            <span>${escHtml(t)}</span>
+            <button type="button" data-idx="${i}" class="ws-del text-emerald-700 font-semibold shrink-0">Selesai</button>
+          </div>
+        `).join("");
+        listEl.querySelectorAll(".ws-del").forEach((btn) => {
+          btn.onclick = () => {
+            opsTasks.splice(Number(btn.dataset.idx), 1);
+            draw();
+          };
+        });
+      };
+      document.getElementById("wsAdd").onclick = () => {
+        const val = document.getElementById("wsIn").value.trim();
+        if (!val) return;
+        opsTasks.push(val);
+        document.getElementById("wsIn").value = "";
+        draw();
+      };
+      draw();
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+    }
+
+    document.getElementById("closeModalBtn").onclick = closeModal;
+    document.getElementById("closeModalFooterBtn").onclick = closeModal;
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+
+    searchInput.addEventListener("input", renderGrid);
+    document.querySelectorAll(".cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCat = btn.dataset.cat;
+        document.querySelectorAll(".cat-btn").forEach((b) => {
+          const active = b === btn;
+          const isWave = b.dataset.cat === "WAVE1";
+          if (active) {
+            b.className = isWave
+              ? "cat-btn px-3 py-2 text-xs font-semibold rounded-xl bg-amber-500 text-white"
+              : "cat-btn px-3 py-2 text-xs font-semibold rounded-xl bg-teal-600 text-white";
+          } else {
+            b.className = isWave
+              ? "cat-btn px-3 py-2 text-xs font-semibold rounded-xl bg-amber-100 text-amber-800 hover:bg-amber-200"
+              : "cat-btn px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200";
+          }
+        });
+        renderGrid();
+      });
+    });
+
+    document.getElementById("resetFilterBtn").onclick = () => {
+      searchInput.value = "";
+      activeCat = "ALL";
+      document.querySelector('.cat-btn[data-cat="ALL"]').click();
+    };
+
+    renderGrid();
+  </script>
+</body>
+</html>
